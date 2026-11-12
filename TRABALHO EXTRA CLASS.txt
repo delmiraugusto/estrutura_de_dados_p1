@@ -1,0 +1,96 @@
+fazer a implementação da fila de reais por ponteiro e da lista de reais por ponteiro
+ate dia o inicio da aula que vem (19:00) do dia 16 de novembro de 2026.
+
+um arquivo para cada implementação.
+
+devera mostrar funcionando na aula.
+
+
+para a fila a main deve ser
+int main(void)
+{
+   TFila fila;
+   char texto[100];
+   int i,n;
+
+   inicializar(&fila);		
+   
+   printf("Entre com a expressao:");
+   scanf("%[^\n]s", texto);
+
+   n = strlen(texto);
+   for(i=0;i<n;i++)
+     if (  texto[i] == '(' || texto[i] == ')' || 
+           texto[i] == '{' || texto[i] == '}' || 
+           texto[i] == '[' || texto[i] == ']')
+       inserir(&fila, texto[i]);
+
+   printf("foram encontrados os seguintes agrupadores: "); 	
+   while (!vazia(fila))
+   {
+      printf("%c", primeiro(fila));
+      remover(&fila);
+   }
+
+   printf("\n");
+
+   finalizar(&fila);
+   return 0;
+}
+
+
+
+
+para a lista a main deve ser
+int main(void)
+{
+   TLista lista;
+   int i,n;
+   double num;
+
+   inicializar(&lista);		
+
+   scanf("%i",&n);
+   for (i=0;i<n;i++)
+   {
+	   scanf("%lf", &num);
+	   inserirOrdenado(&lista, num);      
+   }		   
+
+   for (i=0;i<obterQtd(lista);i++)
+   {
+	   printf("%.1lf ",obterValor(lista, i));      
+   }		   
+   printf("\n");
+
+   scanf("%i",&n);   	
+   for (i=0;i<n;i++)
+   {
+	scanf("%lf", &num);
+        if (existe(lista,num))
+        {
+		   removerOrdenado(&lista, num);      
+		   printf("%.2lf existe e foi removido!\n", num);
+        }
+	    else
+		   printf("%.2lf nao encontrado!\n", num);
+   }		   
+
+   while(!vazia(lista))
+   {
+	   printf("%.1lf ",obterValor(lista,0));      
+	   removerNoInicio(&lista);
+   }		   
+   printf("\n");
+
+   finalizar(&lista);
+   return 0;
+}
+
+
+
+obs: trazer pronto na aula, em pendrive, divervirtual, email, qq coisa digital
+na aula irei abrir uma lista de exercício por 10 min, e você submetera o seu trabalho.
+
+
+

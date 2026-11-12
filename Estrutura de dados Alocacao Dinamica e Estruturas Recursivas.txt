@@ -1,0 +1,444 @@
+Estrutura de dados
+
+Ponteiros e Alocação dinâmica de Memoria
+
+
+
+Ponteiros
+ "eh alguém que aponta para uma posição de memoria".
+
+ Uma Variável do tipo ponteiro, que tem como conteúdo (domínio) um endereço de memoria.
+
+
+Em C os ponteiros podem ser tipados, ou seja, ele indica uma posição de memoria, onde nesta posição de memoria tem um valor de um certo tipo.
+
+
+declaração:  
+   sintaxe:  tipo *nome_variavel;
+
+   ex:
+       int x;
+       int *px;
+
+
+operadores:
+
+   operador  exemplo   descricao
+     &         &a      retorna o endereço de memoria de a
+     *         *a      retorna o conteúdo do endereço de memoria de a, seria como se fizéssemos MEMORIA[a]
+
+exemplo completo
+
+#include<stdio.h>
+
+int main()
+{
+    int *p;
+    int x;
+
+    printf("X: %p - %d\n",&x, sizeof(x));
+    printf("p: %p - %d\n",&p, sizeof(p));
+
+    x = 10;
+    p = &x;
+
+    printf("x=%d\n", x);    
+
+    *p = 15;  // MEMORIA[p] = 15
+
+    printf("x=%d\n", x);    
+
+    return 0;
+}
+
+
+alocação dinâmica
+
+obs: em C, tudo o que alocamos precisamos, explicitamente, liberar, pq diferente das linguagens modernas, c não tem um gerenciador de memoria, que normalmente chamamos de GC "Garbage Collector" coletor de lixo.
+
+
+para isso temos dois comandos interessantes:
+ 
+
+malloc -> memory allocation usado para solicitar ao SO a alocação de memoria.
+free   -> usado para solicitar ao SO a liberação da memoria.
+
+sintaxe:
+
+  variável = (tipo *)malloc(numero de bytes)
+  variável = (tipo *)malloc(sizeof(tipo)*qtd)
+  .....
+
+
+  free(variável)
+
+ex:
+#include<stdio.h>
+#include<stdlib.h>
+
+int main()
+{
+    int *p;
+
+    printf("p: %p - %d\n",&p, sizeof(p));
+
+    p = (int*)malloc(sizeof(int));
+    printf("*p: %p - %d\n",p, sizeof(*p));
+ 
+ 
+    *p = 15;  // MEMORIA[p] = 15
+
+    printf("x=%d\n", *p);    
+
+    free(p);
+
+    return 0;
+}
+
+
+as variaveis são alocadas automaticamente na STACK, e portanto quando a subrotina morre a variável local morre junto.
+com o malloc , estamos alocando espaço de memoria na HEAP, sendo assim mesmo que a subrotina morra a HEAP fica inalterada.
+   
+  
+
+exemplo péssimo, pq devolve o endereço de uma variável que esta na stack e ela morre
+
+#include<stdio.h>
+#include<stdlib.h>
+
+int* alocaPraMim()
+{
+    int x;
+    int *p;
+    //p = (int*) malloc(sizeof(int));
+    p = &x; 
+    return p;
+}
+
+int fat(int x)
+{
+    if (x<=1) return 1;
+    return x*fat(x-1);
+}
+
+int main()
+{
+    int *p;
+
+    printf("p: %p - %d\n",&p, sizeof(p));
+
+    p = alocaPraMim();
+    printf("*p: %p - %d\n",p, sizeof(*p));
+ 
+    *p = 5;  // MEMORIA[p] = 15
+    printf("fat(%d) = %d\n", *p, fat(*p));
+    printf("x=%d\n", *p);    
+
+    //free(p);
+
+    return 0;
+}
+
+
+exemplo correto, alocação dinâmica
+#include<stdio.h>
+#include<stdlib.h>
+
+int* alocaPraMim()
+{
+    int *p;
+    p = (int*) malloc(sizeof(int));
+    return p;
+}
+
+int fat(int x)
+{
+    if (x<=1) return 1;
+    return x*fat(x-1);
+}
+
+int main()
+{
+    int *p;
+
+    printf("p: %p - %d\n",&p, sizeof(p));
+
+    p = alocaPraMim();
+    printf("*p: %p - %d\n",p, sizeof(*p));
+ 
+    *p = 5;  // MEMORIA[p] = 15
+    printf("fat(%d) = %d\n", *p, fat(*p));
+    printf("x=%d\n", *p);    
+
+    free(p);   // não pode esquecer de liberar a memoria alocada.
+
+    return 0;
+}
+
+
+
+exemplo:
+
+#include<stdio.h>
+#include<stdlib.h>
+
+int main()
+{
+    int *p;
+    int qtd;
+
+    scanf("%d", &qtd);
+    p = (int *) malloc(sizeof(int) * qtd);
+
+    for(int i=0;i<qtd; i++)
+      scanf("%d", &p[i]);
+
+
+    for(int i=qtd-1;i>=0; i--)
+      //printf("%d ", p[i]);
+      printf("%d ", *(p+i));
+    
+
+    free(p);   // não pode esquecer de liberar a memoria alocada.
+
+    return 0;
+}
+
+obs: esse exemplo eh limitado pq o usuário precisa saber de ante-mao qual a quantidade de elementos.
+e se ele não soubesse? e precisa-se ler ate o digitar 0 ou ate acabar a entrada?
+
+
+solução com sintaxe RUIM
+#include<stdio.h>
+#include<stdlib.h>
+
+
+typedef struct TNo {
+   int info;
+   struct TNo *prox; 
+} TNo;
+
+
+int main()
+{
+    TNo *p;
+    int num;
+
+    p = NULL;
+    while(scanf("%d",&num)==1)
+    { 
+       TNo *pNo = (TNo*)malloc(sizeof(TNo));
+       (*pNo).info = num;
+       (*pNo).prox = p;
+       p = pNo;
+    } 
+      
+    //percorre todos os nos e mostra seus valores  
+    for(TNo *pNo = p; pNo!=NULL; pNo = (*pNo).prox)
+      printf("%d ", (*pNo).info);
+    
+
+    //libera memoria utilizada
+    for(TNo *pNo = p; pNo!=NULL; )
+    {
+      TNo *aux = pNo;
+      pNo = (*pNo).prox;
+      free(aux);
+    }
+
+    return 0;
+}
+
+
+solução com sintaxe MENOS PIOR
+#include<stdio.h>
+#include<stdlib.h>
+
+
+typedef struct TNo {
+   int info;
+   struct TNo *prox; 
+} TNo;
+
+
+int main()
+{
+    TNo *p;
+    int num;
+
+    p = NULL;
+    while(scanf("%d",&num)==1)
+    { 
+       TNo *pNo = (TNo*)malloc(sizeof(TNo));
+       pNo->info = num;
+       pNo->prox = p;
+       p = pNo;
+    } 
+      
+    //percorre todos os nos e mostra seus valores  
+    for(TNo *pNo = p; pNo!=NULL; pNo = pNo->prox)
+      printf("%d ", pNo->info);
+    
+
+    //libera memoria utilizada
+    for(TNo *pNo = p; pNo!=NULL; )
+    {
+      TNo *aux = pNo;
+      pNo = pNo->prox;
+      free(aux);
+    }
+
+    return 0;
+}
+
+
+como fica a pilha implementada por ponteiro?
+"LIFO - LAST IN FIRST OUT"
+
+vazia
+cheia
+topo
+inserir
+remover
+inicializar
+finalizar
+
+
+implementação de um pilha de reais por ponteiro
+
+#include<stdio.h>
+#include<stdlib.h>
+
+
+typedef char TInfo;
+
+typedef struct TNo {
+   TInfo info;
+   struct TNo *prox; 
+} TNo;
+
+
+typedef struct {
+   TNo *pTopo;
+} TPilha;
+
+
+void inicializar(TPilha *p)
+{
+   p->pTopo = NULL;
+}
+
+void finalizar(TPilha *p)
+{
+   while (p->pTopo!=NULL)
+   {
+      TNo *aux = p->pTopo;
+      p->pTopo = p->pTopo->prox;
+      free(aux);
+   }
+}
+
+int vazia(TPilha p)
+{
+   return p.pTopo == NULL;
+}
+
+int cheia(TPilha p)
+{
+    TNo *aux = (TNo*)malloc(sizeof(TNo));
+    if (aux == NULL) //não conseguiu eh pq não tem memoria suficiente
+      return 1;
+    else
+    {
+       free(aux);
+       return 0;
+    }
+}
+
+TInfo topo(TPilha p)
+{
+   if (vazia(p))
+   {
+      printf("pilha vazia nao tem elemento no topo!");
+      exit(0);
+   }
+   return p.pTopo->info;
+}
+
+void inserir(TPilha *p, TInfo info)
+{
+   if (cheia(*p))
+   {
+      printf("tentativa de inserir na pilha cheia!");
+      exit(0);
+   }
+
+   TNo *novo = (TNo*) malloc(sizeof(TNo));
+   novo->info = info;
+   novo->prox = (*p).pTopo;
+   (*p).pTopo = novo;
+} 
+
+void remover(TPilha *p)
+{
+   if (vazia(*p))
+   {
+      printf("tentativa de remover elemento na pilha vazia!");
+      exit(0);
+   }
+   TNo *no = (*p).pTopo;
+   (*p).pTopo = (*p).pTopo->prox;
+   free(no); 
+}
+
+int main(void)
+{
+   TPilha pilha;
+   char texto[100];
+   int i,n, sucesso;
+
+   inicializar(&pilha);		
+   
+   printf("Entre com a expressao:");
+   scanf("%[^\n]s", texto);
+   sucesso = 1;
+
+   n = strlen(texto);
+   for(i=0;i<n;i++)
+     if (texto[i] == '(')
+       inserir(&pilha, ')');
+     else if (texto[i] == '{')
+       inserir(&pilha, '}');
+     else if (texto[i] == '[')
+       inserir(&pilha, ']');
+     else if (texto[i] == ')' || texto[i] == ']' || texto[i] == '}') 
+        if (vazia(pilha))
+        {
+            printf("achou '%c' sem ter sido aberto!\n", texto[i]);
+	        sucesso = 0;
+        }  
+        else if (topo(pilha)!=texto[i])
+        { 
+            printf("era esperado '%c' mas achou '%c'!\n", topo(pilha), texto[i]);
+	        sucesso = 0;
+        }
+        else  
+            remover(&pilha); 
+   while (!vazia(pilha))
+   {
+      sucesso = 0;
+      printf("faltou o %c\n", topo(pilha));
+      remover(&pilha);
+   }
+
+   if (sucesso)
+      printf("expressao ok\n");
+   else
+      printf("foram encontrados problemas na expressao\n");
+
+   finalizar(&pilha);
+   return 0;
+}
+
+
+
