@@ -2,13 +2,13 @@
 /*
 - Inicializa
 - Finalizar
---------------
 - Vazia
 - Cheia
-- InserirOrdenado
-- RemoverOrdenado
-- RemoverNoInicio
 - Existe
+- RemoverOrdenado
+--------------
+- InserirOrdenado
+- RemoverNoInicio
 - ObterQtd
 - ObterValor
 */
@@ -48,11 +48,50 @@ bool vazia(TLista lista) {
     return (lista.qtd == 0 && lista.primeiro == NULL);
 }
 
-// bool cheia(TLista *lista) {
-//     TNo *aux = (TNo*)malloc(sizeof(TNo));
-//     if(aux == )
-// }
+bool cheia() {
+    TNo *aux = (TNo*)malloc(sizeof(TNo));
+    if(aux == NULL)
+        return true;
 
+    free(aux);
+    return false;
+}
+
+bool existe(TLista lista, double num) {
+    while (lista.primeiro != NULL){
+        if (lista.primeiro->info == num)
+            return true;
+        else
+            lista.primeiro = lista.primeiro->prox;
+    }
+
+    return false;
+}
+
+void removerOrdenado(TLista *lista, double info) {
+    TNo *atual = lista->primeiro;
+    TNo *anterior = lista->primeiro;
+
+    if(atual->info == info) {
+        lista->primeiro = lista->primeiro->prox;
+        free(atual);
+        lista->qtd--;
+        return;
+    }
+
+    while(atual->prox != NULL) {
+        anterior = atual;
+        atual = atual->prox;
+        
+        if(atual->info == info) {
+            anterior->prox = atual->prox;
+            free(atual);
+            lista->qtd--;
+
+            return;
+        }
+    }
+}
 
 int main(void)
 {
