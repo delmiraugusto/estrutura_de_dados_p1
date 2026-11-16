@@ -44,7 +44,7 @@ bool cheia() {
 
 void inserir(TFila *fila, char info) {
     if(cheia()) {
-        printf("Sem espaço na memória, compre RAM.");
+        printf("\nSem espaço na memória, compre RAM.\n");
         return;
     }
 
@@ -62,7 +62,7 @@ void inserir(TFila *fila, char info) {
 
 void remover(TFila *fila) {
     if(vazia(*fila)) {
-        printf("Fila vazia, não há o que remover.");
+        printf("\nFila vazia, não há o que remover.\n");
         return;
     }
 

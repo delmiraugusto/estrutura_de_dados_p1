@@ -108,12 +108,12 @@ double obterValor(TLista lista, int i) {
 
 void inserirOrdenado(TLista *lista, double num) {
     if (cheia()){
-        printf("Sem espaço na memória");
+        printf("\nSem espaço na memória\n");
         return;
     }
 
     if (existe(*lista, num)){
-        printf("Não aceitamos número duplicado");
+        printf("\nNão aceitamos número duplicado\n");
         return;
     }
 
@@ -133,9 +133,16 @@ void inserirOrdenado(TLista *lista, double num) {
     if(anterior == NULL)
         lista->primeiro = novo;
     else 
-        anterior->prox = atual;
+        anterior->prox = novo;
     
     lista->qtd++;
+}
+
+void removerNoInicio(TLista *lista) {
+    TNo *aux = lista->primeiro;
+    lista->primeiro = lista->primeiro->prox;
+    free(aux);
+    lista->qtd--;
 }
 
 int main(void)
