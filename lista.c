@@ -6,11 +6,11 @@
 - Cheia
 - Existe
 - RemoverOrdenado
---------------
-- InserirOrdenado
-- RemoverNoInicio
 - ObterQtd
 - ObterValor
+- InserirOrdenado
+--------------
+- RemoverNoInicio
 */
 
 #include <stdio.h>
@@ -93,6 +93,51 @@ void removerOrdenado(TLista *lista, double info) {
     }
 }
 
+int obterQtd(TLista lista) {
+    return lista.qtd;
+}
+
+double obterValor(TLista lista, int i) {
+    TNo *aux = lista.primeiro;
+
+    for(int j = 0; j < i; j++)
+        aux = aux->prox;
+    
+    return aux->info;
+}
+
+void inserirOrdenado(TLista *lista, double num) {
+    if (cheia()){
+        printf("Sem espaço na memória");
+        return;
+    }
+
+    if (existe(*lista, num)){
+        printf("Não aceitamos número duplicado");
+        return;
+    }
+
+    TNo *novo = (TNo*)malloc(sizeof(TNo));
+    novo->info = num;
+
+    TNo *anterior = NULL;
+    TNo *atual = lista->primeiro;
+
+    while (atual != NULL && atual->info < num) {
+        anterior = atual;
+        atual = atual->prox;
+    }
+    
+    novo->prox = atual;
+
+    if(anterior == NULL)
+        lista->primeiro = novo;
+    else 
+        anterior->prox = atual;
+    
+    lista->qtd++;
+}
+
 int main(void)
 {
    TLista lista;
@@ -110,7 +155,7 @@ int main(void)
 
    for (i=0;i<obterQtd(lista);i++)
    {
-       printf("%.1lf ",obterValor(lista, i));      
+       printf("%.1lf ",obterValor(lista, i));
    }           
    printf("\n");
 
