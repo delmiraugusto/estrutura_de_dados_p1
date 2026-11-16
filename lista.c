@@ -1,18 +1,3 @@
-
-/*
-- Inicializa
-- Finalizar
-- Vazia
-- Cheia
-- Existe
-- RemoverOrdenado
-- ObterQtd
-- ObterValor
-- InserirOrdenado
---------------
-- RemoverNoInicio
-*/
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdbool.h>
